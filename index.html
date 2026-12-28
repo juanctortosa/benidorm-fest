@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Benidorm Fest (MVP)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; background: #111; color: #f5f5f5; }
+    .card { background: #1e1e1e; border-radius: 12px; padding: 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .acciones { display: flex; gap: 8px; align-items: center; }
+    button, select { border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 600; }
+    button { cursor: pointer; }
+    select { background: #2c2c2c; color: #fff; }
+    .fav { background: #f59e0b; color: #111; }
+    .normal { background: #333; color: #fff; }
+    .aviso { background: #262626; border-left: 4px solid #f59e0b; padding: 10px 12px; border-radius: 8px; margin-bottom: 16px; }
+    .error { background: #3b1515; border-left: 4px solid #ef4444; padding: 12px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1 id="titulo">Cargando...</h1>
+  <div id="avisos"></div>
+  <div id="lista"></div>
+
+  <script>
+    const CLAVE_FAV = "bf_favoritos_v1";
+    const CLAVE_PTS = "bf_puntos_v1";
+    const favoritos = JSON.parse(localStorage.getItem(CLAVE_FAV) || "[]");
+    const puntos = JSON.parse(localStorage.getItem(CLAVE_PTS) || "{}");
+
+    function guardar() {
+      localStorage.setItem(CLAVE_FAV, JSON.stringify(favoritos));
+      localStorage.setItem(CLAVE_PTS, JSON.stringify(puntos));
+    }
+
+    fetch("./datos.json")
+      .then(r => {
+        if (!r.ok) throw new Error("No se pudo leer datos.json");
+        return r.json();
+      })
+      .then(data => {
+        document.getElementById("titulo").textContent = data.edicion || "Benidorm Fest";
+        document.getElementById("avisos").innerHTML = (data.avisos || [])
+          .map(a => `<div class="aviso">${a}</div>`).join("");
+
+        const lista = document.getElementById("lista");
+        lista.innerHTML = "";
+
+        (data.actuaciones || []).forEach(item => {
+          const esFav = favoritos.includes(item.id);
+          const ptsActual = puntos[item.id] || "";
+          const div = document.createElement("div");
+          div.className = "card";
+          div.innerHTML = `
+            <div>
+              <strong>#${item.orden} · ${item.artista}</strong><br/>
+              <small>${item.gala} · ${item.hora} · ${item.cancion}</small>
+            </div>
+            <div class="acciones">
+              <select aria-label="Puntuación">
+                <option value="">Pts</option>
+                ${[1,2,3,4,5,6,7,8,9,10,12].map(n =>
+                  `<option value="${n}" ${String(ptsActual) === String(n) ? "selected" : ""}>${n}</option>`
+                ).join("")}
+              </select>
+              <button class="${esFav ? "fav" : "normal"}">${esFav ? "★ Favorito" : "☆ Guardar"}</button>
+            </div>
+          `;
+
+          div.querySelector("select").onchange = (e) => {
+            puntos[item.id] = e.target.value;
+            guardar();
+          };
+
+          div.querySelector("button").onclick = () => {
+            const idx = favoritos.indexOf(item.id);
+            if (idx >= 0) favoritos.splice(idx, 1);
+            else favoritos.push(item.id);
+            guardar();
+            location.reload();
+          };
+
+          lista.appendChild(div);
+        });
+      })
+      .catch(err => {
+        document.getElementById("titulo").textContent = "Aviso";
+        document.getElementById("lista").innerHTML =
+          `<div class="error">Revisa que <strong>datos.json</strong> esté en la misma carpeta que <code>index.html</code>. (${err.message})</div>`;
+      });
+  </script>
+</body>
+</html>
