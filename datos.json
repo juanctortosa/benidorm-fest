@@ -1,0 +1,24 @@
+{
+  "edicion": "Benidorm Fest (prueba)",
+  "avisos": [
+    "Versión de prueba sin coste ni conexión a servidor."
+  ],
+  "actuaciones": [
+    {
+      "id": "1",
+      "gala": "Semifinal 1",
+      "orden": 1,
+      "hora": "22:15",
+      "artista": "Artista Ejemplo 1",
+      "cancion": "Canción de prueba"
+    },
+    {
+      "id": "2",
+      "gala": "Semifinal 1",
+      "orden": 2,
+      "hora": "22:22",
+      "artista": "Artista Ejemplo 2",
+      "cancion": "Segunda prueba"
+    }
+  ]
+}
